@@ -132,6 +132,23 @@ export async function GET(req: NextRequest) {
     log.push(
       `${scored.length} scored, ${aboveThreshold.length} above threshold (>=${RELEVANCE_THRESHOLD}) — picked ${pickedLatam.length} LATAM + ${pickedNonLatam.length} other`
     );
+    // Detalle por categoria para diagnostico
+    const byCategory = scored.reduce<Record<string, number>>((acc, s) => {
+      const key = `${s.suggestedCategory}${s.score >= RELEVANCE_THRESHOLD ? "" : "<7"}`;
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+    log.push(
+      `Scoring breakdown: ${Object.entries(byCategory)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(", ")}`
+    );
+    // Top items con su score y categoria (para entender que esta priorizando)
+    const top5 = scored.slice(0, 5).map(
+      (s) =>
+        `[${s.score}/${s.suggestedCategory}/${s.country ?? "-"}] ${s.source.slice(0, 28)} :: ${s.title.slice(0, 50)}`
+    );
+    log.push(`Top scored items: ${top5.join(" || ")}`);
 
     if (relevant.length === 0) {
       return Response.json({

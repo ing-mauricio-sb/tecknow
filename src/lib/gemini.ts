@@ -119,15 +119,37 @@ Responde SOLO con JSON array valido, sin markdown ni backticks:
 
     return parsed
       .filter((p) => p.index >= 0 && p.index < items.length)
-      .map((p) => ({
-        ...items[p.index],
-        score: p.score,
-        suggestedCategory: p.category as CategorySlug,
-        country:
+      .map((p) => {
+        const source = items[p.index];
+        const geminiCategory = p.category as CategorySlug;
+        const geminiCountry =
           p.country && typeof p.country === "string"
             ? p.country.toUpperCase()
-            : null,
-      }));
+            : null;
+
+        // Override: items de fuentes marcadas defaultCategory="latam"
+        // se publican como "latam" sin importar lo que diga Gemini.
+        // Las fuentes LATAM curadas a mano son la fuente de verdad
+        // (Gestion Eco, El Comercio Eco, Expansion, El Tiempo, El Cronista,
+        // InfoMoney, Exame, AmericaEconomia, FayerWayer, DPL News, Rest of World).
+        const finalCategory: CategorySlug =
+          source.defaultCategory === "latam" ? "latam" : geminiCategory;
+
+        // Fallback de pais: si Gemini no lo identifico, inferirlo del nombre
+        // del medio (ej: "Gestion Economia (PE)" -> "PE").
+        let finalCountry = geminiCountry;
+        if (!finalCountry) {
+          const match = source.source?.match(/\(([A-Z]{2})\)\s*$/);
+          if (match && match[1] !== "LA") finalCountry = match[1];
+        }
+
+        return {
+          ...source,
+          score: p.score,
+          suggestedCategory: finalCategory,
+          country: finalCountry,
+        };
+      });
   } catch (err) {
     console.error("Gemini scoring failed:", err);
     return [];
@@ -237,6 +259,18 @@ Nota sobre "country": mantener el codigo ISO-3166 alpha-2 mayusculas (PE, MX, CL
   if (!jsonMatch) throw new Error(`Gemini returned invalid JSON for: ${item.title}`);
 
   const parsed = JSON.parse(jsonMatch[0]);
+
+  // Validate required fields — evita NOT NULL violations en DB
+  if (!parsed.titulo || !parsed.subtitulo || !parsed.cuerpo) {
+    throw new Error(
+      `Article missing required fields (titulo/subtitulo/cuerpo) for: ${item.title}`
+    );
+  }
+  if (!parsed.porQueImporta || String(parsed.porQueImporta).trim().length === 0) {
+    throw new Error(
+      `Article missing porQueImporta for: ${item.title}`
+    );
+  }
 
   // Validate minimum word count
   const wordCount = (parsed.cuerpo || "").split(/\s+/).length;
