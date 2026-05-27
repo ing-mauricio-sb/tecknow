@@ -66,7 +66,10 @@ export async function scoreRelevance(
   if (items.length === 0) return [];
 
   const itemList = items
-    .map((item, i) => `[${i}] "${item.title}" — ${item.description.slice(0, 200)}`)
+    .map(
+      (item, i) =>
+        `[${i}] fuente="${item.source}" defaultCat="${item.defaultCategory}" titulo="${item.title}" — ${item.description.slice(0, 200)}`
+    )
     .join("\n");
 
   try {
@@ -76,21 +79,26 @@ export async function scoreRelevance(
 Evalua cada noticia del 1 al 10 segun relevancia para nuestro publico:
 - Profesionales tech, desarrolladores, PMs, CTOs en Latam Y ciudadanos informados de paises LATAM
 - Temas tech: IA, cloud, fintech, startups, regulacion tech, hardware, ciencia
-- Temas economia LATAM: empresas regionales (Gloria, Alicorp, BCP, Cencosud, Falabella, Mercado Libre, Ambev, Petrobras, Pemex, Tigo, Movistar, etc.), regulacion nacional, sanciones, multas, M&A, IPOs, indicadores macro relevantes
+- Temas economia LATAM: empresas regionales (Gloria, Alicorp, BCP, Interbank, BBVA Continental, Cencosud, Falabella, Ripley, Mercado Libre, Ambev, Petrobras, Pemex, Tigo, Movistar, Claro, Bimbo, Femsa, Arcor, Grupo Modelo, Ecopetrol, Codelco, JBS, Vale, Itau, Bradesco, Santander LatAm, etc.), reguladores LATAM (Indecopi, SBS, Sunat en Peru; Cofece, IFT en Mexico; SFC en Colombia; CNV, AFIP en Argentina; CVM en Brasil; SVS, CMF en Chile), multas, sanciones, M&A, IPOs, indicadores macro nacionales (PBI, inflacion, tipo de cambio)
 - Prioriza: impacto directo en la region, en la industria tech global, o en la economia/sociedad de un pais LATAM
 - Penaliza: noticias muy locales de EEUU sin relevancia global, clickbait, temas triviales, prensa rosa
 
+REGLA CLAVE DE CATEGORIZACION:
+- Si el campo defaultCat="latam", la categoria DEBE ser "latam" salvo que el contenido sea claramente sobre EEUU/Europa/Asia sin conexion LATAM. Items de medios como "Gestion Economia (PE)", "El Comercio Economia (PE)", "Expansion Economia (MX)", "El Tiempo Economia (CO)", "El Cronista (AR)", "InfoMoney (BR)", "Exame (BR)", "AmericaEconomia (LATAM)", "FayerWayer", "DPL News", "Bloomberg Linea", "iProUP", "Rest of World" cubren economia/negocios/regulacion LATAM y van a "latam".
+- Si la noticia menciona explicitamente un pais LATAM, empresa LATAM, regulador LATAM, o moneda LATAM (soles, pesos, reales, etc.) → categoria "latam" aunque venga de medio global.
+- "negocios" / "finanzas" se reservan para noticias de empresas GLOBALES (Microsoft, Apple, OpenAI, Meta, Snowflake, etc.) sin angulo LATAM.
+
 Categorias disponibles: tech|finanzas|negocios|global|curiosidad|latam
-- latam: noticias relevantes para Latinoamerica — empresas regionales, sanciones, M&A, regulacion nacional, politica economica, indicadores macro. INCLUYE economia/negocios LATAM ademas de tech regional.
-- finanzas: fintech global, mercados globales, criptomonedas, economia digital sin foco LATAM
-- negocios: empresas globales no LATAM, adquisiciones, estrategia corporativa
-- tech: IA, desarrollo, cloud, hardware, software (global)
+- latam: noticias relevantes para Latinoamerica — empresas regionales, sanciones, multas, M&A regionales, regulacion nacional LATAM, politica economica de paises LATAM, indicadores macro. Es la categoria DEFAULT para items de medios LATAM (ver regla arriba).
+- finanzas: fintech global, mercados globales no LATAM, criptomonedas, economia digital sin foco LATAM
+- negocios: empresas globales no LATAM, adquisiciones internacionales, estrategia corporativa global
+- tech: IA, desarrollo, cloud, hardware, software (global, sin foco LATAM)
 - global: geopolitica tech, regulacion internacional
 - curiosidad: ciencia, espacio, innovacion inusual
 
 Para cada noticia tambien identifica el pais en codigo ISO-3166 alpha-2 mayusculas:
 - "PE" Peru, "MX" Mexico, "CL" Chile, "AR" Argentina, "BR" Brasil, "CO" Colombia, "UY" Uruguay, "PY" Paraguay, "BO" Bolivia, "EC" Ecuador, "VE" Venezuela, "CR" Costa Rica, "PA" Panama, "DO" Rep. Dominicana, "GT" Guatemala, "SV" El Salvador, "HN" Honduras, "NI" Nicaragua
-- null si la noticia no es de un pais LATAM especifico (ej: noticia regional, global, o sobre EEUU/Europa/Asia)
+- null si la noticia no es de un pais LATAM especifico (ej: noticia regional latam, global, o sobre EEUU/Europa/Asia)
 
 Noticias:
 ${itemList}
