@@ -25,20 +25,25 @@ function LinkedInIcon({ size = 18 }: { size?: number }) {
 export default function ContactoPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 lg:px-8">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-        Contacto
-      </h1>
-      <p className="mt-3 font-[family-name:var(--font-body)] text-lg leading-relaxed text-[var(--color-text-secondary)]">
-        Tienes preguntas, sugerencias o quieres colaborar? Estamos a tu
-        disposicion.
-      </p>
+      <header className="ambient-panel glass mb-10 overflow-hidden rounded-lg p-6 md:p-8">
+        <p className="font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--color-accent-text)]">
+          Contacto
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
+          Hablemos de tecnologia, producto y negocio.
+        </h1>
+        <p className="mt-3 font-[family-name:var(--font-ui)] text-base leading-relaxed text-[var(--color-text-secondary)]">
+          Tienes preguntas, sugerencias o quieres colaborar? Estamos a tu
+          disposicion.
+        </p>
+      </header>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <a
           href="mailto:contacto@tecknow.news"
-          className="glass-card flex items-center gap-4 rounded-xl p-5 transition-all hover:-translate-y-1"
+          className="glass-card story-card flex items-center gap-4 overflow-hidden rounded-lg p-5 transition-all hover:-translate-y-1"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)]/10">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)]/10">
             <Mail size={22} className="text-[var(--color-accent-text)]" />
           </div>
           <div>
@@ -55,9 +60,9 @@ export default function ContactoPage() {
           href="https://x.com/tecknow"
           target="_blank"
           rel="noopener noreferrer"
-          className="glass-card flex items-center gap-4 rounded-xl p-5 transition-all hover:-translate-y-1"
+          className="glass-card story-card flex items-center gap-4 overflow-hidden rounded-lg p-5 transition-all hover:-translate-y-1"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-text-primary)]/5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-text-primary)]/5">
             <XIcon size={22} />
           </div>
           <div>
@@ -74,9 +79,9 @@ export default function ContactoPage() {
           href="https://linkedin.com/company/tecknow"
           target="_blank"
           rel="noopener noreferrer"
-          className="glass-card flex items-center gap-4 rounded-xl p-5 transition-all hover:-translate-y-1"
+          className="glass-card story-card flex items-center gap-4 overflow-hidden rounded-lg p-5 transition-all hover:-translate-y-1"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0A66C2]/10">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0A66C2]/10">
             <LinkedInIcon size={22} />
           </div>
           <div>
@@ -89,8 +94,8 @@ export default function ContactoPage() {
           </div>
         </a>
 
-        <div className="glass-card flex items-center gap-4 rounded-xl p-5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cat-negocios)]/10">
+        <div className="glass-card flex items-center gap-4 rounded-lg p-5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-cat-negocios)]/10">
             <MessageSquare
               size={22}
               className="text-[var(--color-cat-negocios)]"

@@ -18,10 +18,18 @@ export default async function BuscarPage({ searchParams }: Props) {
   const results = query.length >= 2 ? await searchArticles(query) : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-      <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">
-        Buscar noticias
-      </h1>
+    <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
+      <header className="ambient-panel glass mb-8 overflow-hidden rounded-lg p-6 md:p-8">
+        <p className="font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--color-accent-text)]">
+          Archivo
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">
+          Buscar noticias
+        </h1>
+        <p className="mt-3 max-w-2xl font-[family-name:var(--font-ui)] text-sm leading-relaxed text-[var(--color-text-secondary)]">
+          Encuentra temas, companias, fuentes o etiquetas dentro del radar de TECKNOW.
+        </p>
+      </header>
 
       {/* Search form */}
       <form action="/buscar" method="GET" className="mt-6">
@@ -37,12 +45,12 @@ export default async function BuscarPage({ searchParams }: Props) {
               defaultValue={query}
               placeholder="Buscar por titulo, tema o etiqueta..."
               autoFocus
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] py-3.5 pl-11 pr-4 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition-all focus:border-[var(--color-accent-text)]/30 focus:shadow-[0_0_20px_var(--color-accent-glow)]"
+              className="w-full rounded-lg border border-white/[0.09] bg-white/[0.06] py-3.5 pl-11 pr-4 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition-all focus:border-[var(--color-accent-text)]/30 focus:shadow-[0_0_20px_var(--color-accent-glow)]"
             />
           </div>
           <button
             type="submit"
-            className="shrink-0 rounded-xl bg-[var(--color-accent)] px-6 py-3.5 font-[family-name:var(--font-ui)] text-sm font-semibold text-white transition-all hover:bg-[var(--color-accent-light)]"
+            className="shrink-0 rounded-lg bg-white px-6 py-3.5 font-[family-name:var(--font-ui)] text-sm font-bold text-[var(--color-accent-dark)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_28px_var(--color-accent-glow)]"
           >
             Buscar
           </button>

@@ -36,7 +36,7 @@ export function AdSlot({ format = "auto", className }: AdSlotProps) {
       role="complementary"
       aria-label="Publicidad"
     >
-      <span className="mb-1 block font-[family-name:var(--font-ui)] text-[10px] uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
+      <span className="mb-1 block font-[family-name:var(--font-ui)] text-[10px] uppercase text-[var(--color-text-muted)]">
         Publicidad
       </span>
       {isDev || !adsenseId ? (

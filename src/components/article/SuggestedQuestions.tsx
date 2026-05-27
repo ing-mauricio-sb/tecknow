@@ -17,7 +17,7 @@ export function SuggestedQuestions({
         <button
           key={q}
           onClick={() => onSelect(q)}
-          className="group flex items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)]/60 px-3.5 py-2.5 text-left font-[family-name:var(--font-ui)] text-xs leading-relaxed text-[var(--color-text-secondary)] transition-all duration-200 hover:border-[var(--color-accent-text)]/30 hover:bg-[var(--color-accent-text)]/8 hover:text-[var(--color-text-primary)] hover:shadow-md hover:shadow-[var(--color-accent-glow)]"
+          className="group flex items-start gap-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-elevated)]/60 px-3.5 py-2.5 text-left font-[family-name:var(--font-ui)] text-xs leading-relaxed text-[var(--color-text-secondary)] transition-all duration-200 hover:border-[var(--color-accent-text)]/30 hover:bg-[var(--color-accent-text)]/8 hover:text-[var(--color-text-primary)] hover:shadow-md hover:shadow-[var(--color-accent-glow)]"
         >
           <MessageSquare
             size={13}

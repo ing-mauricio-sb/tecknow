@@ -11,13 +11,13 @@ export function BreakingTicker({ articles }: BreakingTickerProps) {
   const content = articles.map((a) => a.titulo).join("  \u2022  ");
 
   return (
-    <div className="overflow-hidden border-b border-[var(--color-breaking)]/20 bg-[var(--color-breaking)]">
+    <div className="overflow-hidden border-b border-white/[0.08] bg-[var(--color-bg-primary)]/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center">
         {/* Label */}
-        <div className="flex shrink-0 items-center gap-1.5 bg-[var(--color-breaking)] px-4 py-2">
+        <div className="flex shrink-0 items-center gap-1.5 bg-[var(--color-breaking)] px-4 py-2 shadow-[0_0_28px_rgba(255,77,109,0.28)]">
           <Zap size={14} className="animate-pulse-dot text-white" />
-          <span className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase tracking-wider text-white">
-            Breaking
+          <span className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase text-white">
+            Radar
           </span>
         </div>
 

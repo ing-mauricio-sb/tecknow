@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Fraunces, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  IBM_Plex_Mono,
+  Manrope,
+  Source_Serif_4,
+  Space_Grotesk,
+} from "next/font/google";
 import Script from "next/script";
 import { Navbar } from "@/components/layout";
 import { Footer } from "@/components/layout";
@@ -11,15 +16,15 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-bricolage",
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -30,9 +35,9 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -114,7 +119,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${bricolage.variable} ${fraunces.variable} ${ibmPlexMono.variable} ${plusJakarta.variable}`}
+      className={`${spaceGrotesk.variable} ${sourceSerif.variable} ${ibmPlexMono.variable} ${manrope.variable}`}
     >
       <body className="grain-overlay">
         <OrganizationJsonLd />

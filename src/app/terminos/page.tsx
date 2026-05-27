@@ -8,14 +8,16 @@ export const metadata: Metadata = {
 export default function TerminosPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 lg:px-8">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-        Terminos de Uso
-      </h1>
-      <p className="mt-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)]">
-        Ultima actualizacion: Marzo 2026
-      </p>
+      <header className="glass mb-8 rounded-lg p-6">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
+          Terminos de Uso
+        </h1>
+        <p className="mt-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)]">
+          Ultima actualizacion: Marzo 2026
+        </p>
+      </header>
 
-      <div className="mt-8 space-y-8 font-[family-name:var(--font-body)] text-base leading-relaxed text-[var(--color-text-secondary)]">
+      <div className="space-y-8 font-[family-name:var(--font-body)] text-base leading-relaxed text-[var(--color-text-secondary)]">
         <section>
           <h2 className="mb-3 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-text-primary)]">
             1. Aceptacion de los terminos

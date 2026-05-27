@@ -12,27 +12,27 @@ export function ArticleBody({ content }: ArticleBodyProps) {
         remarkPlugins={[remarkGfm]}
         components={{
           h2: ({ children }) => (
-            <h2 className="mb-3 mt-8 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-text-primary)] md:text-2xl">
+            <h2 className="mb-4 mt-10 border-t border-white/[0.08] pt-8 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-text-primary)] md:text-3xl">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mb-2 mt-6 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-text-primary)]">
+            <h3 className="mb-3 mt-7 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-text-primary)]">
               {children}
             </h3>
           ),
           p: ({ children }) => (
-            <p className="mb-4 max-w-[68ch] font-[family-name:var(--font-body)] text-[17px] leading-[1.8] text-[var(--color-text-primary)]">
+            <p className="mb-5 max-w-[68ch] font-[family-name:var(--font-body)] text-[18px] leading-[1.9] text-[var(--color-text-primary)]">
               {children}
             </p>
           ),
           ul: ({ children }) => (
-            <ul className="mb-4 ml-4 list-disc space-y-1 font-[family-name:var(--font-body)] text-[17px] leading-[1.8] text-[var(--color-text-primary)]">
+            <ul className="mb-5 ml-4 list-disc space-y-2 font-[family-name:var(--font-body)] text-[18px] leading-[1.85] text-[var(--color-text-primary)]">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="mb-4 ml-4 list-decimal space-y-1 font-[family-name:var(--font-body)] text-[17px] leading-[1.8] text-[var(--color-text-primary)]">
+            <ol className="mb-5 ml-4 list-decimal space-y-2 font-[family-name:var(--font-body)] text-[18px] leading-[1.85] text-[var(--color-text-primary)]">
               {children}
             </ol>
           ),
@@ -47,13 +47,13 @@ export function ArticleBody({ content }: ArticleBodyProps) {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--color-accent-text)] underline decoration-[var(--color-accent-text)]/30 underline-offset-2 transition-colors hover:decoration-[var(--color-accent-text)]"
+              className="text-[var(--color-accent-text)] underline decoration-[var(--color-accent-text)]/35 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
             >
               {children}
             </a>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-6 border-l-2 border-[var(--color-accent)] pl-4 font-[family-name:var(--font-body)] italic text-[var(--color-text-secondary)]">
+            <blockquote className="glass-subtle my-8 rounded-lg border-l-4 border-[var(--color-accent)] p-5 font-[family-name:var(--font-body)] text-xl italic leading-relaxed text-[var(--color-text-secondary)]">
               {children}
             </blockquote>
           ),

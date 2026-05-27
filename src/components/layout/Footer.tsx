@@ -27,23 +27,20 @@ function GitHubIcon({ size = 18 }: { size?: number }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg-surface)]">
+    <footer className="border-t border-white/[0.08] bg-[var(--color-bg-surface)]/72 backdrop-blur-xl">
       {/* Gradient separator */}
-      <div className="h-px bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent" />
+      <div className="h-px bg-gradient-to-r from-transparent via-[var(--color-accent-text)] to-transparent" />
 
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           {/* Logo + tagline */}
           <div>
-            <Link href="/" className="inline-flex items-center gap-0.5">
-              <span className="font-[family-name:var(--font-mono)] text-lg font-bold">
-                TEC
-              </span>
-              <span className="text-xl font-bold text-[var(--color-accent)]">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-accent)] font-[family-name:var(--font-display)] text-lg font-bold text-white shadow-[0_0_28px_var(--color-accent-glow)]">
                 K
               </span>
               <span className="font-[family-name:var(--font-display)] text-lg font-bold">
-                NOW
+                TEC<span className="text-[var(--color-accent-text)]">K</span>NOW
               </span>
             </Link>
             <p className="mt-3 max-w-xs font-[family-name:var(--font-body)] text-sm leading-relaxed text-[var(--color-text-muted)]">
@@ -53,7 +50,7 @@ export function Footer() {
 
           {/* Categories */}
           <div>
-            <h4 className="mb-4 font-[family-name:var(--font-ui)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <h4 className="mb-4 font-[family-name:var(--font-ui)] text-xs font-bold uppercase text-[var(--color-text-muted)]">
               Categorias
             </h4>
             <nav className="flex flex-col gap-2">
@@ -61,7 +58,7 @@ export function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent)]"
+                  className="font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent-text)]"
                 >
                   {link.label}
                 </Link>
@@ -71,7 +68,7 @@ export function Footer() {
 
           {/* Social + Legal */}
           <div>
-            <h4 className="mb-4 font-[family-name:var(--font-ui)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <h4 className="mb-4 font-[family-name:var(--font-ui)] text-xs font-bold uppercase text-[var(--color-text-muted)]">
               Conecta
             </h4>
             <div className="flex gap-3">
@@ -79,7 +76,7 @@ export function Footer() {
                 href="https://x.com/tecknow"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]"
+                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--color-text-primary)]"
                 aria-label="X (Twitter)"
               >
                 <XIcon size={18} />
@@ -88,7 +85,7 @@ export function Footer() {
                 href="https://linkedin.com/company/tecknow"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]"
+                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--color-text-primary)]"
                 aria-label="LinkedIn"
               >
                 <LinkedInIcon size={18} />
@@ -97,7 +94,7 @@ export function Footer() {
                 href="https://github.com/tecknow"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-elevated)] hover:text-[var(--color-text-primary)]"
+                className="rounded-lg p-2 text-[var(--color-text-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--color-text-primary)]"
                 aria-label="GitHub"
               >
                 <GitHubIcon size={18} />
@@ -133,8 +130,8 @@ export function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="mt-10 border-t border-[var(--color-border)] pt-6 text-center font-[family-name:var(--font-mono)] text-xs text-[var(--color-text-muted)]">
-          &copy; {new Date().getFullYear()} TECKNOW.NEWS &mdash; Tech. Know.
+        <div className="mt-10 border-t border-white/[0.08] pt-6 text-center font-[family-name:var(--font-mono)] text-xs text-[var(--color-text-muted)]">
+          &copy; {new Date().getFullYear()} TECKNOW.NEWS - Tech. Know.
           Repeat.
         </div>
       </div>

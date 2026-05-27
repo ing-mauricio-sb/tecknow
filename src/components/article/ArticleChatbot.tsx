@@ -69,8 +69,9 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
   }
 
   useEffect(() => {
+    if (messages.length === 0) return;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages.length]);
 
   const chatContent = (
     <div className="flex flex-col overflow-hidden">
@@ -81,13 +82,13 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
 
         <div className="flex items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dark)] shadow-lg shadow-[var(--color-accent)]/25">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dark)] shadow-lg shadow-[var(--color-accent)]/25">
               <Sparkles size={16} className="text-white" />
               {/* Pulse dot */}
               <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-bg-primary)] bg-emerald-400 animate-pulse-dot" />
             </div>
             <div>
-              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-[var(--color-text-primary)]">
+              <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-text-primary)]">
                 TECKNOW AI
               </h3>
               <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--color-text-muted)]">
@@ -174,7 +175,7 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
               Limite de 3 preguntas/dia alcanzado
             </p>
             <p className="mt-0.5 font-[family-name:var(--font-ui)] text-[10px] text-[var(--color-cat-finanzas)]/70">
-              Vuelve manana
+                Vuelve manana
             </p>
           </div>
         )}
@@ -196,7 +197,7 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
         <form
           onSubmit={handleSubmit}
           className={cn(
-            "flex items-center gap-2 rounded-xl border px-3 py-1 transition-all duration-300",
+            "flex items-center gap-2 rounded-lg border px-3 py-1 transition-all duration-300",
             inputFocused
               ? "border-[var(--color-accent-text)]/30 bg-[var(--color-bg-elevated)] shadow-[0_0_20px_var(--color-accent-glow)]"
               : "border-white/[0.06] bg-[var(--color-bg-elevated)]/60",
@@ -225,7 +226,7 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
             <Send size={13} />
           </button>
         </form>
-        <p className="mt-2 text-center font-[family-name:var(--font-mono)] text-[9px] tracking-wide text-[var(--color-text-muted)]/60">
+        <p className="mt-2 text-center font-[family-name:var(--font-mono)] text-[9px] text-[var(--color-text-muted)]/60">
           respuestas basadas en el contenido del articulo
         </p>
       </div>
@@ -235,7 +236,7 @@ export function ArticleChatbot({ article }: ArticleChatbotProps) {
   return (
     <>
       {/* Desktop — sidebar card */}
-      <div className="hidden overflow-hidden rounded-2xl border border-white/[0.08] bg-[var(--color-bg-surface)]/80 shadow-2xl shadow-black/40 backdrop-blur-xl lg:flex lg:flex-col">
+      <div className="hidden overflow-hidden rounded-lg border border-white/[0.08] bg-[var(--color-bg-surface)]/80 shadow-2xl shadow-black/40 backdrop-blur-xl lg:flex lg:flex-col">
         {chatContent}
       </div>
 

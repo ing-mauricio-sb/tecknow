@@ -68,9 +68,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   ] as React.ComponentType<{ size: number; className?: string }>;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
       {/* Category Header */}
-      <header className="glass relative mb-10 overflow-hidden rounded-2xl p-8 md:p-12">
+      <header className="ambient-panel glass relative mb-10 overflow-hidden rounded-lg p-8 md:p-12">
         {IconComponent && (
           <IconComponent
             size={200}
@@ -79,7 +79,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         )}
         <div className="relative">
           <div
-            className="mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
+            className="mb-4 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold"
             style={{
               color: config.color,
               backgroundColor: `${config.color}15`,
@@ -88,13 +88,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             {IconComponent && <IconComponent size={16} className="shrink-0" />}
             {config.label}
           </div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold md:text-5xl">
             {category.name}
           </h1>
-          <p className="mt-2 max-w-xl font-[family-name:var(--font-ui)] text-base text-[var(--color-text-muted)]">
+          <p className="mt-3 max-w-2xl font-[family-name:var(--font-ui)] text-base leading-relaxed text-[var(--color-text-secondary)]">
             {category.description}
           </p>
-          <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-[var(--color-text-muted)]">
+          <p className="mt-4 inline-flex rounded-lg border border-white/[0.08] bg-white/[0.045] px-3 py-1.5 font-[family-name:var(--font-mono)] text-xs text-[var(--color-text-muted)]">
             {totalCount} articulo{totalCount !== 1 && "s"}
           </p>
         </div>
@@ -123,13 +123,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           {currentPage > 1 ? (
             <Link
               href={`/categoria/${slug}?page=${currentPage - 1}`}
-              className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-elevated)]"
+              className="flex items-center gap-1 rounded-lg border border-white/[0.09] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-white/[0.07] hover:text-white"
             >
               <ChevronLeft size={16} />
               Anterior
             </Link>
           ) : (
-            <span className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)] opacity-40">
+            <span className="flex items-center gap-1 rounded-lg border border-white/[0.09] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)] opacity-40">
               <ChevronLeft size={16} />
               Anterior
             </span>
@@ -142,13 +142,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           {currentPage < totalPages ? (
             <Link
               href={`/categoria/${slug}?page=${currentPage + 1}`}
-              className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-elevated)]"
+              className="flex items-center gap-1 rounded-lg border border-white/[0.09] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-white/[0.07] hover:text-white"
             >
               Siguiente
               <ChevronRight size={16} />
             </Link>
           ) : (
-            <span className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)] opacity-40">
+            <span className="flex items-center gap-1 rounded-lg border border-white/[0.09] px-4 py-2 font-[family-name:var(--font-ui)] text-sm text-[var(--color-text-muted)] opacity-40">
               Siguiente
               <ChevronRight size={16} />
             </span>

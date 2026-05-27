@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Zap, Globe, Bot, Users, Shield, BookOpen } from "lucide-react";
+import { Globe, Bot, Shield, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Sobre Nosotros",
@@ -9,14 +9,19 @@ export const metadata: Metadata = {
 export default function SobreNosotrosPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 lg:px-8">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-        Sobre TECKNOW
-      </h1>
-      <p className="mt-3 font-[family-name:var(--font-body)] text-lg italic leading-relaxed text-[var(--color-text-secondary)]">
-        Noticias tech con rigor, contexto y relevancia para Latinoamerica.
-      </p>
+      <header className="ambient-panel glass mb-10 overflow-hidden rounded-lg p-6 md:p-8">
+        <p className="font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--color-accent-text)]">
+          Editorial
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
+          Sobre TECKNOW
+        </h1>
+        <p className="mt-3 font-[family-name:var(--font-ui)] text-base leading-relaxed text-[var(--color-text-secondary)]">
+          Noticias tech con rigor, contexto y relevancia para Latinoamerica.
+        </p>
+      </header>
 
-      <div className="mt-10 space-y-10 font-[family-name:var(--font-body)] text-base leading-relaxed text-[var(--color-text-secondary)]">
+      <div className="space-y-10 font-[family-name:var(--font-body)] text-base leading-relaxed text-[var(--color-text-secondary)]">
         <section>
           <h2 className="mb-3 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-text-primary)]">
             Que es TECKNOW
@@ -32,7 +37,7 @@ export default function SobreNosotrosPage() {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="glass-card rounded-xl p-5">
+          <div className="glass-card rounded-lg p-5">
             <BookOpen size={24} className="mb-3 text-[var(--color-cat-tech)]" />
             <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-text-primary)]">
               Investigacion multi-fuente
@@ -41,7 +46,7 @@ export default function SobreNosotrosPage() {
               Cada articulo sintetiza multiples fuentes para ofrecer una vision completa, no solo una traduccion.
             </p>
           </div>
-          <div className="glass-card rounded-xl p-5">
+          <div className="glass-card rounded-lg p-5">
             <Globe size={24} className="mb-3 text-[var(--color-cat-global)]" />
             <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-text-primary)]">
               Contexto Latinoamericano
@@ -50,7 +55,7 @@ export default function SobreNosotrosPage() {
               Cada articulo incluye analisis de impacto especifico para profesionales de la region.
             </p>
           </div>
-          <div className="glass-card rounded-xl p-5">
+          <div className="glass-card rounded-lg p-5">
             <Shield size={24} className="mb-3 text-[var(--color-accent-text)]" />
             <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-text-primary)]">
               Rigor editorial
@@ -59,7 +64,7 @@ export default function SobreNosotrosPage() {
               Proceso de curaduria que filtra y evalua noticias de 24+ fuentes confiables antes de publicar.
             </p>
           </div>
-          <div className="glass-card rounded-xl p-5">
+          <div className="glass-card rounded-lg p-5">
             <Bot size={24} className="mb-3 text-[var(--color-cat-negocios)]" />
             <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--color-text-primary)]">
               Asistente IA por articulo

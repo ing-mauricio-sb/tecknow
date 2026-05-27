@@ -22,7 +22,7 @@ export function CategoryBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-[family-name:var(--font-ui)] font-medium uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-full font-[family-name:var(--font-ui)] font-bold uppercase",
         size === "sm" && "px-2.5 py-1 text-[10px]",
         size === "md" && "px-3 py-1.5 text-xs",
         className

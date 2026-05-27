@@ -56,10 +56,10 @@ export function NotificationPrompt() {
   if (!show) return null;
 
   return (
-    <div className="animate-fade-up fixed right-4 bottom-4 z-40 max-w-sm rounded-2xl border border-white/[0.08] bg-[var(--color-bg-surface)]/95 p-4 shadow-2xl backdrop-blur-xl lg:right-8 lg:bottom-8">
+    <div className="animate-fade-up fixed right-4 bottom-4 z-40 max-w-sm rounded-lg border border-white/[0.08] bg-[var(--color-bg-surface)]/95 p-4 shadow-2xl backdrop-blur-xl lg:right-8 lg:bottom-8">
       {subscribed ? (
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
             <Bell size={18} className="text-emerald-400" />
           </div>
           <p className="font-[family-name:var(--font-ui)] text-sm text-emerald-400">
@@ -76,7 +76,7 @@ export function NotificationPrompt() {
             <X size={14} />
           </button>
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)]/10">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)]/10">
               <Bell size={18} className="text-[var(--color-accent-text)]" />
             </div>
             <div>
@@ -88,7 +88,7 @@ export function NotificationPrompt() {
               </p>
               <button
                 onClick={handleSubscribe}
-                className="mt-3 rounded-lg bg-[var(--color-accent)] px-4 py-2 font-[family-name:var(--font-ui)] text-xs font-semibold text-white transition-all hover:bg-[var(--color-accent-light)] hover:shadow-lg hover:shadow-[var(--color-accent)]/20"
+                className="mt-3 rounded-lg bg-white px-4 py-2 font-[family-name:var(--font-ui)] text-xs font-bold text-[var(--color-accent-dark)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_24px_var(--color-accent-glow)]"
               >
                 Activar notificaciones
               </button>
