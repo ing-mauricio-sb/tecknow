@@ -24,7 +24,9 @@ const MAX_ARTICLES_PER_RUN = 6;
 const LATAM_TARGET_PER_RUN = 2; // mínimo blando: solo se cubre si hay candidatos LATAM que pasen el threshold
 const RELEVANCE_THRESHOLD = 7;
 const MAX_ITEM_AGE_HOURS = 48;
-const SCORING_BATCH_SIZE = 25;
+const LATAM_CANDIDATE_CAP = 10; // hasta 10 items LATAM al pool de scoring
+const OTHER_CANDIDATE_CAP = 15; // hasta 15 items non-LATAM al pool de scoring
+const SCORING_BATCH_SIZE = LATAM_CANDIDATE_CAP + OTHER_CANDIDATE_CAP; // 25
 
 function isRecent(pubDate: string): boolean {
   if (!pubDate) return true; // If no date, assume recent
@@ -78,8 +80,11 @@ export async function GET(req: NextRequest) {
     }
     log.push(`Fetched ${rssCount} RSS + ${allItems.length - rssCount} API = ${allItems.length} total items`);
 
-    // Step 2: Filter recent + deduplicate
-    const candidates: typeof allItems = [];
+    // Step 2: Filter recent + deduplicate — dos pools separados para garantizar
+    // que items LATAM entren al pool de scoring aunque el array de fuentes esté
+    // dominado por fuentes tech al inicio (TechCrunch va antes que Gestion).
+    const latamCandidates: typeof allItems = [];
+    const otherCandidates: typeof allItems = [];
     for (const item of allItems) {
       if (!isRecent(item.pubDate)) continue;
 
@@ -87,12 +92,26 @@ export async function GET(req: NextRequest) {
         .update(`${item.title}|${item.link}`)
         .digest("hex");
 
-      if (!(await articleHashExists(hash))) {
-        candidates.push(item);
-        if (candidates.length >= MAX_ARTICLES_PER_RUN * 3) break;
+      if (await articleHashExists(hash)) continue;
+
+      const isLatamSource = item.defaultCategory === "latam";
+      if (isLatamSource && latamCandidates.length < LATAM_CANDIDATE_CAP) {
+        latamCandidates.push(item);
+      } else if (!isLatamSource && otherCandidates.length < OTHER_CANDIDATE_CAP) {
+        otherCandidates.push(item);
+      }
+
+      if (
+        latamCandidates.length >= LATAM_CANDIDATE_CAP &&
+        otherCandidates.length >= OTHER_CANDIDATE_CAP
+      ) {
+        break;
       }
     }
-    log.push(`${candidates.length} new candidates after dedup`);
+    const candidates = [...latamCandidates, ...otherCandidates];
+    log.push(
+      `${candidates.length} new candidates after dedup (${latamCandidates.length} LATAM + ${otherCandidates.length} other)`
+    );
 
     if (candidates.length === 0) {
       return Response.json({
