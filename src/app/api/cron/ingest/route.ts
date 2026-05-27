@@ -20,9 +20,11 @@ import type { RSSItem } from "@/lib/rss-parser";
 
 export const maxDuration = 300;
 
-const MAX_ARTICLES_PER_RUN = 3;
+const MAX_ARTICLES_PER_RUN = 6;
+const LATAM_TARGET_PER_RUN = 2; // mínimo blando: solo se cubre si hay candidatos LATAM que pasen el threshold
 const RELEVANCE_THRESHOLD = 7;
 const MAX_ITEM_AGE_HOURS = 48;
+const SCORING_BATCH_SIZE = 25;
 
 function isRecent(pubDate: string): boolean {
   if (!pubDate) return true; // If no date, assume recent
@@ -103,13 +105,32 @@ export async function GET(req: NextRequest) {
 
     // Step 3: Score relevance with Gemini (1 batch call)
     log.push("Scoring relevance with Gemini...");
-    const scored = await scoreRelevance(candidates.slice(0, 15));
-    const relevant = scored
+    const scored = await scoreRelevance(candidates.slice(0, SCORING_BATCH_SIZE));
+    const aboveThreshold = scored
       .filter((s) => s.score >= RELEVANCE_THRESHOLD)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, MAX_ARTICLES_PER_RUN);
+      .sort((a, b) => b.score - a.score);
+
+    // Cupo blando: hasta LATAM_TARGET_PER_RUN articulos LATAM,
+    // pero SOLO de los que ya pasaron el threshold (sin bajar calidad).
+    // Si no hay candidatos LATAM, se publica solo non-LATAM.
+    const latamPool = aboveThreshold.filter(
+      (s) => s.suggestedCategory === "latam"
+    );
+    const nonLatamPool = aboveThreshold.filter(
+      (s) => s.suggestedCategory !== "latam"
+    );
+    const pickedLatam = latamPool.slice(0, LATAM_TARGET_PER_RUN);
+    const pickedNonLatam = nonLatamPool.slice(
+      0,
+      Math.max(0, MAX_ARTICLES_PER_RUN - pickedLatam.length)
+    );
+    const relevant = [...pickedLatam, ...pickedNonLatam].slice(
+      0,
+      MAX_ARTICLES_PER_RUN
+    );
+
     log.push(
-      `${scored.length} scored, ${relevant.length} above threshold (>=${RELEVANCE_THRESHOLD})`
+      `${scored.length} scored, ${aboveThreshold.length} above threshold (>=${RELEVANCE_THRESHOLD}) — picked ${pickedLatam.length} LATAM + ${pickedNonLatam.length} other`
     );
 
     if (relevant.length === 0) {

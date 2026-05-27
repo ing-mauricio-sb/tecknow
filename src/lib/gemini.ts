@@ -8,6 +8,7 @@ export interface ScoredItem extends RSSItem {
   defaultCategory: string;
   score: number;
   suggestedCategory: CategorySlug;
+  country: string | null;
 }
 
 const ARTICLE_TYPES = ["analisis", "explainer", "comparativa", "reporte"] as const;
@@ -71,33 +72,42 @@ export async function scoreRelevance(
   try {
     const { text } = await generateText({
       model: google("gemini-2.5-flash"),
-      prompt: `Eres editor jefe de TECKNOW.NEWS, portal tech para ingenieros de Latinoamerica.
+      prompt: `Eres editor jefe de TECKNOW.NEWS, portal de noticias para profesionales y lectores informados de Latinoamerica.
 Evalua cada noticia del 1 al 10 segun relevancia para nuestro publico:
-- Profesionales tech, desarrolladores, PMs, CTOs en Latam
-- Temas: IA, cloud, fintech, startups, regulacion tech, hardware, ciencia
-- Prioriza noticias con impacto directo en la region o en la industria tech global
-- Penaliza noticias muy locales de EEUU sin relevancia global, clickbait, o temas triviales
+- Profesionales tech, desarrolladores, PMs, CTOs en Latam Y ciudadanos informados de paises LATAM
+- Temas tech: IA, cloud, fintech, startups, regulacion tech, hardware, ciencia
+- Temas economia LATAM: empresas regionales (Gloria, Alicorp, BCP, Cencosud, Falabella, Mercado Libre, Ambev, Petrobras, Pemex, Tigo, Movistar, etc.), regulacion nacional, sanciones, multas, M&A, IPOs, indicadores macro relevantes
+- Prioriza: impacto directo en la region, en la industria tech global, o en la economia/sociedad de un pais LATAM
+- Penaliza: noticias muy locales de EEUU sin relevancia global, clickbait, temas triviales, prensa rosa
 
 Categorias disponibles: tech|finanzas|negocios|global|curiosidad|latam
-- latam: noticias especificamente sobre Latinoamerica, startups latam, regulacion regional
-- finanzas: fintech, mercados, criptomonedas, economia digital
-- negocios: empresas, adquisiciones, estrategia corporativa
-- tech: IA, desarrollo, cloud, hardware, software
+- latam: noticias relevantes para Latinoamerica — empresas regionales, sanciones, M&A, regulacion nacional, politica economica, indicadores macro. INCLUYE economia/negocios LATAM ademas de tech regional.
+- finanzas: fintech global, mercados globales, criptomonedas, economia digital sin foco LATAM
+- negocios: empresas globales no LATAM, adquisiciones, estrategia corporativa
+- tech: IA, desarrollo, cloud, hardware, software (global)
 - global: geopolitica tech, regulacion internacional
 - curiosidad: ciencia, espacio, innovacion inusual
+
+Para cada noticia tambien identifica el pais en codigo ISO-3166 alpha-2 mayusculas:
+- "PE" Peru, "MX" Mexico, "CL" Chile, "AR" Argentina, "BR" Brasil, "CO" Colombia, "UY" Uruguay, "PY" Paraguay, "BO" Bolivia, "EC" Ecuador, "VE" Venezuela, "CR" Costa Rica, "PA" Panama, "DO" Rep. Dominicana, "GT" Guatemala, "SV" El Salvador, "HN" Honduras, "NI" Nicaragua
+- null si la noticia no es de un pais LATAM especifico (ej: noticia regional, global, o sobre EEUU/Europa/Asia)
 
 Noticias:
 ${itemList}
 
 Responde SOLO con JSON array valido, sin markdown ni backticks:
-[{"index":0,"score":8,"category":"tech"}, ...]`,
+[{"index":0,"score":8,"category":"latam","country":"PE"}, {"index":1,"score":7,"category":"tech","country":null}, ...]`,
     });
 
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (!jsonMatch) return [];
 
-    const parsed: { index: number; score: number; category: string }[] =
-      JSON.parse(jsonMatch[0]);
+    const parsed: {
+      index: number;
+      score: number;
+      category: string;
+      country?: string | null;
+    }[] = JSON.parse(jsonMatch[0]);
 
     return parsed
       .filter((p) => p.index >= 0 && p.index < items.length)
@@ -105,6 +115,10 @@ Responde SOLO con JSON array valido, sin markdown ni backticks:
         ...items[p.index],
         score: p.score,
         suggestedCategory: p.category as CategorySlug,
+        country:
+          p.country && typeof p.country === "string"
+            ? p.country.toUpperCase()
+            : null,
       }));
   } catch (err) {
     console.error("Gemini scoring failed:", err);
@@ -149,9 +163,20 @@ export async function writeArticle(
   const structureGuide = STRUCTURE_PROMPTS[articleType];
   const bulletCount = 3 + Math.floor(Math.random() * 3); // 3 to 5
 
+  const isLatam = item.suggestedCategory === "latam";
+  const latamInstruction = isLatam
+    ? `
+
+ENFOQUE LATAM (esta noticia es de categoria "latam"):
+- Si la noticia es sobre un pais especifico LATAM (${item.country ?? "regional"}), dedica al menos un parrafo completo al contexto local: regulador relevante, empresas del sector, antecedentes, marco normativo.
+- Si es sobre una empresa o sector LATAM, incluye datos macro recientes del pais o del mercado regional.
+- La seccion "Por que importa" debe centrarse en el lector del pais involucrado y en la region.
+- No uses la formula de "impacto en Latam" generica — se concreto con cifras, nombres y antecedentes.`
+    : "";
+
   const { text } = await generateText({
     model: google("gemini-2.5-flash"),
-    prompt: `Eres periodista tech senior de TECKNOW.NEWS, portal para ingenieros y profesionales tech de Latinoamerica.
+    prompt: `Eres periodista senior de TECKNOW.NEWS, portal para profesionales tech y lectores informados de Latinoamerica.
 Redacta un articulo COMPLETO en ESPANOL sintetizando la fuente original y la investigacion adicional.
 
 FUENTE ORIGINAL:
@@ -159,6 +184,7 @@ Titulo: ${item.title}
 Descripcion: ${item.description}
 URL: ${item.link}
 Medio: ${item.source}
+Pais asignado: ${item.country ?? "ninguno (regional/global)"}
 
 INVESTIGACION ADICIONAL:
 ${researchContext}
@@ -167,15 +193,15 @@ REGLAS DE REDACCION:
 - MINIMO 800 palabras, idealmente 1000-1200. NUNCA menos de 800.
 - Sintetiza MULTIPLES fuentes — no solo reescribas la fuente original
 - Incluye datos concretos: cifras, fechas, porcentajes, nombres de empresas
-- Tono: profesional-tecnico pero accesible. Como un colega senior explicando en la oficina
+- Tono: profesional pero accesible. Como un colega senior explicando en la oficina
 - NO uses clickbait. NO uses emojis. NO uses frases genericas como "en un mundo cada vez mas digital"
 - Cita las fuentes cuando uses datos especificos ("segun Reuters...", "de acuerdo con...")
-- Cada seccion debe aportar informacion nueva, no repetir lo anterior
+- Cada seccion debe aportar informacion nueva, no repetir lo anterior${latamInstruction}
 
 ${structureGuide}
 
 SECCION ESPECIAL — "Por que importa":
-Escribe un parrafo completo (80-120 palabras) explicando el impacto especifico para un profesional tech en Latinoamerica. Incluye al menos 1 dato o ejemplo concreto de la region.
+Escribe un parrafo completo (80-120 palabras) explicando el impacto especifico para el lector de Latinoamerica. Incluye al menos 1 dato o ejemplo concreto de la region o del pais involucrado.
 
 Responde SOLO con JSON valido, sin markdown ni backticks, con esta estructura exacta:
 {
@@ -184,6 +210,7 @@ Responde SOLO con JSON valido, sin markdown ni backticks, con esta estructura ex
   "resumen": [${Array.from({ length: bulletCount }, (_, i) => `"dato clave ${i + 1}"`).join(", ")}],
   "urgencia": "normal",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
+  "country": ${item.country ? `"${item.country}"` : "null"},
   "cuerpo": "articulo completo en markdown. MINIMO 800 palabras. Usa ## para subtitulos segun la estructura indicada.",
   "porQueImporta": "parrafo completo de 80-120 palabras sobre impacto en Latam",
   "preguntasChat": [
@@ -193,7 +220,9 @@ Responde SOLO con JSON valido, sin markdown ni backticks, con esta estructura ex
     {"pregunta": "pregunta relevante 4", "respuesta": "respuesta detallada de 2-3 oraciones"},
     {"pregunta": "pregunta relevante 5", "respuesta": "respuesta detallada de 2-3 oraciones"}
   ]
-}`,
+}
+
+Nota sobre "country": mantener el codigo ISO-3166 alpha-2 mayusculas (PE, MX, CL, AR, BR, CO, etc.) o null si la noticia es regional/global. Puedes refinarlo si la investigacion revela un pais distinto al asignado.`,
   });
 
   const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -209,6 +238,11 @@ Responde SOLO con JSON valido, sin markdown ni backticks, con esta estructura ex
 
   const slug = slugify(parsed.titulo || item.title);
 
+  const rawCountry =
+    typeof parsed.country === "string" && parsed.country.trim().length > 0
+      ? parsed.country.trim().toUpperCase()
+      : null;
+
   return {
     slug,
     titulo: parsed.titulo,
@@ -221,6 +255,7 @@ Responde SOLO con JSON valido, sin markdown ni backticks, con esta estructura ex
     imagenUrl: null, // Set by caller after OG image fetch
     publishedAt: new Date().toISOString(),
     readingTimeMinutes: estimateReadingTime(parsed.cuerpo || ""),
+    country: rawCountry ?? item.country ?? null,
     cuerpo: parsed.cuerpo,
     porQueImporta: parsed.porQueImporta,
     preguntasChat: parsed.preguntasChat || [],

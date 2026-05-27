@@ -20,6 +20,7 @@ export interface ArticleSummary {
   imagenUrl: string | null;
   publishedAt: string;
   readingTimeMinutes: number;
+  country: string | null;
 }
 
 export interface Article extends ArticleSummary {

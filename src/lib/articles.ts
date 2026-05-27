@@ -21,6 +21,7 @@ function rowToArticle(row: Record<string, unknown>): Article {
     imagenUrl: row.imagen_url ? String(row.imagen_url) : null,
     publishedAt: new Date(row.published_at as string).toISOString(),
     readingTimeMinutes: Number(row.reading_time_minutes),
+    country: row.country ? String(row.country) : null,
     cuerpo: String(row.cuerpo),
     porQueImporta: String(row.por_que_importa),
     preguntasChat: row.preguntas_chat as ArticleFAQ[],
@@ -41,6 +42,7 @@ function rowToSummary(row: Record<string, unknown>): ArticleSummary {
     imagenUrl: row.imagen_url ? String(row.imagen_url) : null,
     publishedAt: new Date(row.published_at as string).toISOString(),
     readingTimeMinutes: Number(row.reading_time_minutes),
+    country: row.country ? String(row.country) : null,
   };
 }
 
@@ -49,6 +51,7 @@ export async function getArticles(options?: {
   limit?: number;
   offset?: number;
   urgency?: ArticleUrgency;
+  country?: string;
 }): Promise<ArticleSummary[]> {
   const conditions: string[] = [];
   const params: unknown[] = [];
@@ -62,6 +65,10 @@ export async function getArticles(options?: {
     conditions.push(`urgencia = $${i++}`);
     params.push(options.urgency);
   }
+  if (options?.country) {
+    conditions.push(`country = $${i++}`);
+    params.push(options.country.toUpperCase());
+  }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const limitClause = options?.limit ? `LIMIT $${i++}` : "";
@@ -71,7 +78,7 @@ export async function getArticles(options?: {
 
   const rows = await query(
     `SELECT id, slug, titulo, subtitulo, resumen, categoria, urgencia,
-            tags, fuente_original, imagen_url, published_at, reading_time_minutes
+            tags, fuente_original, imagen_url, published_at, reading_time_minutes, country
      FROM articles ${where} ORDER BY published_at DESC ${limitClause} ${offsetClause}`,
     params
   );
@@ -79,10 +86,34 @@ export async function getArticles(options?: {
   return rows.map(rowToSummary);
 }
 
-export async function getArticleCount(category?: CategorySlug): Promise<number> {
+export async function getLatamCountries(daysBack: number = 30): Promise<string[]> {
+  const rows = await query(
+    `SELECT DISTINCT country FROM articles
+     WHERE categoria = 'latam'
+       AND country IS NOT NULL
+       AND published_at > NOW() - ($1::int || ' days')::interval
+     ORDER BY country ASC`,
+    [daysBack]
+  );
+  return rows.map((r) => String(r.country)).filter(Boolean);
+}
+
+export async function getArticleCount(
+  category?: CategorySlug,
+  country?: string
+): Promise<number> {
+  const conditions: string[] = [];
   const params: unknown[] = [];
-  const where = category ? "WHERE categoria = $1" : "";
-  if (category) params.push(category);
+  let i = 1;
+  if (category) {
+    conditions.push(`categoria = $${i++}`);
+    params.push(category);
+  }
+  if (country) {
+    conditions.push(`country = $${i++}`);
+    params.push(country.toUpperCase());
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const rows = await query(`SELECT COUNT(*)::int as count FROM articles ${where}`, params);
   return (rows[0]?.count as number) || 0;
 }
@@ -104,7 +135,7 @@ export async function getRelatedArticles(
 ): Promise<ArticleSummary[]> {
   const rows = await query(
     `SELECT id, slug, titulo, subtitulo, resumen, categoria, urgencia,
-            tags, fuente_original, imagen_url, published_at, reading_time_minutes
+            tags, fuente_original, imagen_url, published_at, reading_time_minutes, country
      FROM articles WHERE categoria = $1 AND id != $2
      ORDER BY published_at DESC LIMIT $3`,
     [category, articleId, limit]
@@ -121,7 +152,7 @@ export async function searchArticles(
   const pattern = `%${searchTerm}%`;
   const rows = await query(
     `SELECT id, slug, titulo, subtitulo, resumen, categoria, urgencia,
-            tags, fuente_original, imagen_url, published_at, reading_time_minutes
+            tags, fuente_original, imagen_url, published_at, reading_time_minutes, country
      FROM articles
      WHERE titulo ILIKE $1 OR subtitulo ILIKE $1 OR EXISTS (
        SELECT 1 FROM unnest(tags) AS t WHERE t ILIKE $1
@@ -138,8 +169,8 @@ export async function createArticle(article: Omit<Article, "id">): Promise<Artic
   const rows = await query(
     `INSERT INTO articles (slug, titulo, subtitulo, resumen, categoria, urgencia,
       tags, fuente_original, imagen_url, published_at, reading_time_minutes,
-      cuerpo, por_que_importa, preguntas_chat)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+      cuerpo, por_que_importa, preguntas_chat, country)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
      RETURNING *`,
     [
       article.slug,
@@ -156,6 +187,7 @@ export async function createArticle(article: Omit<Article, "id">): Promise<Artic
       article.cuerpo,
       article.porQueImporta,
       JSON.stringify(article.preguntasChat),
+      article.country,
     ]
   );
   return rowToArticle(rows[0]);

@@ -138,4 +138,46 @@ export const RSS_SOURCES: RSSSource[] = [
     url: "https://www.bloomberglinea.com/feed/",
     defaultCategory: "finanzas",
   },
+
+  // ── Economia y negocios LATAM (RSS verificados) ──
+  {
+    name: "Gestion Economia (PE)",
+    url: "https://gestion.pe/arcio/rss/category/economia/",
+    defaultCategory: "latam",
+  },
+  {
+    name: "El Comercio Economia (PE)",
+    url: "https://elcomercio.pe/arcio/rss/category/economia/",
+    defaultCategory: "latam",
+  },
+  {
+    name: "Expansion Economia (MX)",
+    url: "https://expansion.mx/rss/economia",
+    defaultCategory: "latam",
+  },
+  {
+    name: "El Tiempo Economia (CO)",
+    url: "https://www.eltiempo.com/rss/economia.xml",
+    defaultCategory: "latam",
+  },
+  {
+    name: "El Cronista (AR)",
+    url: "https://www.cronista.com/files/rss/news.xml",
+    defaultCategory: "latam",
+  },
+  {
+    name: "InfoMoney (BR)",
+    url: "https://www.infomoney.com.br/feed/",
+    defaultCategory: "latam",
+  },
+  {
+    name: "Exame (BR)",
+    url: "https://exame.com/feed/",
+    defaultCategory: "latam",
+  },
+  {
+    name: "AmericaEconomia (LATAM)",
+    url: "https://www.americaeconomia.com/rss.xml",
+    defaultCategory: "latam",
+  },
 ];
