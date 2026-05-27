@@ -25,8 +25,10 @@ const LATAM_TARGET_PER_RUN = 2; // mínimo blando: solo se cubre si hay candidat
 const RELEVANCE_THRESHOLD = 7;
 const MAX_ITEM_AGE_HOURS = 48;
 const LATAM_CANDIDATE_CAP = 10; // hasta 10 items LATAM al pool de scoring
-const OTHER_CANDIDATE_CAP = 15; // hasta 15 items non-LATAM al pool de scoring
-const SCORING_BATCH_SIZE = LATAM_CANDIDATE_CAP + OTHER_CANDIDATE_CAP; // 25
+const CURIOSIDAD_CANDIDATE_CAP = 8; // hasta 8 items de ciencia/curiosidad al pool
+const OTHER_CANDIDATE_CAP = 12; // hasta 12 items tech/finanzas/negocios/global
+const SCORING_BATCH_SIZE =
+  LATAM_CANDIDATE_CAP + CURIOSIDAD_CANDIDATE_CAP + OTHER_CANDIDATE_CAP; // 30
 
 function isRecent(pubDate: string): boolean {
   if (!pubDate) return true; // If no date, assume recent
@@ -80,10 +82,12 @@ export async function GET(req: NextRequest) {
     }
     log.push(`Fetched ${rssCount} RSS + ${allItems.length - rssCount} API = ${allItems.length} total items`);
 
-    // Step 2: Filter recent + deduplicate — dos pools separados para garantizar
-    // que items LATAM entren al pool de scoring aunque el array de fuentes esté
-    // dominado por fuentes tech al inicio (TechCrunch va antes que Gestion).
+    // Step 2: Filter recent + deduplicate — tres pools separados para garantizar
+    // que items LATAM y curiosidad entren al pool de scoring aunque el array de
+    // fuentes esté dominado por fuentes tech al inicio (TechCrunch va antes que
+    // los feeds curados de LATAM y ciencia).
     const latamCandidates: typeof allItems = [];
+    const curiosidadCandidates: typeof allItems = [];
     const otherCandidates: typeof allItems = [];
     for (const item of allItems) {
       if (!isRecent(item.pubDate)) continue;
@@ -94,23 +98,37 @@ export async function GET(req: NextRequest) {
 
       if (await articleHashExists(hash)) continue;
 
-      const isLatamSource = item.defaultCategory === "latam";
-      if (isLatamSource && latamCandidates.length < LATAM_CANDIDATE_CAP) {
+      const dc = item.defaultCategory;
+      if (dc === "latam" && latamCandidates.length < LATAM_CANDIDATE_CAP) {
         latamCandidates.push(item);
-      } else if (!isLatamSource && otherCandidates.length < OTHER_CANDIDATE_CAP) {
+      } else if (
+        dc === "curiosidad" &&
+        curiosidadCandidates.length < CURIOSIDAD_CANDIDATE_CAP
+      ) {
+        curiosidadCandidates.push(item);
+      } else if (
+        dc !== "latam" &&
+        dc !== "curiosidad" &&
+        otherCandidates.length < OTHER_CANDIDATE_CAP
+      ) {
         otherCandidates.push(item);
       }
 
       if (
         latamCandidates.length >= LATAM_CANDIDATE_CAP &&
+        curiosidadCandidates.length >= CURIOSIDAD_CANDIDATE_CAP &&
         otherCandidates.length >= OTHER_CANDIDATE_CAP
       ) {
         break;
       }
     }
-    const candidates = [...latamCandidates, ...otherCandidates];
+    const candidates = [
+      ...latamCandidates,
+      ...curiosidadCandidates,
+      ...otherCandidates,
+    ];
     log.push(
-      `${candidates.length} new candidates after dedup (${latamCandidates.length} LATAM + ${otherCandidates.length} other)`
+      `${candidates.length} new candidates after dedup (${latamCandidates.length} LATAM + ${curiosidadCandidates.length} curiosidad + ${otherCandidates.length} other)`
     );
 
     if (candidates.length === 0) {

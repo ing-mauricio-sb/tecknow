@@ -180,4 +180,51 @@ export const RSS_SOURCES: RSSSource[] = [
     url: "https://www.americaeconomia.com/rss.xml",
     defaultCategory: "latam",
   },
+
+  // ── Ciencia y divulgacion (RSS verificados) ──
+  {
+    name: "Pesquisa FAPESP (BR)",
+    url: "https://revistapesquisa.fapesp.br/feed/",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "InvDes Ciencia (MX)",
+    url: "https://invdes.com.mx/feed/",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "Ciencia en Chile (CL)",
+    url: "https://www.cienciaenchile.cl/feed/",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "Pesquisa Javeriana (CO)",
+    url: "https://www.javeriana.edu.co/pesquisa/feed/",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "DiCYT (ES)",
+    url: "https://www.dicyt.com/rss",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "Xataka Ciencia",
+    url: "https://www.xatakaciencia.com/feedburner.xml",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "Muy Interesante",
+    url: "https://muyinteresante.okdiario.com/feed",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "Phys.org",
+    url: "https://phys.org/rss-feed/",
+    defaultCategory: "curiosidad",
+  },
+  {
+    name: "ScienceDaily",
+    url: "https://www.sciencedaily.com/rss/all.xml",
+    defaultCategory: "curiosidad",
+  },
 ];
