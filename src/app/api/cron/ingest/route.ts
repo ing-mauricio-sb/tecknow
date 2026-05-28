@@ -196,33 +196,53 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // Step 4: Write articles with Gemini + publish
-    const published: string[] = [];
-    for (const item of relevant) {
-      try {
-        log.push(`Researching: ${item.title.slice(0, 60)}...`);
-        const researchContext = await researchTopic(item);
-        log.push(`Writing article: ${item.title.slice(0, 60)}...`);
-        const articleData = await writeArticle(item, researchContext);
+    // Step 4: Write articles in PARALLEL with Promise.all — antes secuencial
+    // (300s timeout en Vercel cortaba el 5to/6to articulo). Cada item maneja
+    // su propio try/catch para no romper el batch si uno falla.
+    log.push(`Processing ${relevant.length} articles in parallel...`);
+    const publishResults = await Promise.all(
+      relevant.map(async (item) => {
+        const titlePreview = item.title.slice(0, 60);
+        try {
+          const researchContext = await researchTopic(item);
+          const articleData = await writeArticle(item, researchContext);
 
-        // Fetch OG image from source
-        const ogImage = await fetchOGImage(item.link);
-        if (ogImage) {
-          articleData.imagenUrl = ogImage;
-          log.push(`Image found: ${ogImage.slice(0, 80)}`);
+          const ogImage = await fetchOGImage(item.link);
+          if (ogImage) articleData.imagenUrl = ogImage;
+
+          const created = await createArticle(articleData);
+
+          const hash = createHash("sha256")
+            .update(`${item.title}|${item.link}`)
+            .digest("hex");
+          await saveArticleHash(hash, item.link, item.title);
+
+          return {
+            ok: true as const,
+            slug: created.slug,
+            titlePreview,
+            readingTimeMinutes: articleData.readingTimeMinutes,
+            hasImage: Boolean(ogImage),
+          };
+        } catch (err) {
+          return {
+            ok: false as const,
+            titlePreview,
+            error: String(err),
+          };
         }
+      })
+    );
 
-        const created = await createArticle(articleData);
-
-        const hash = createHash("sha256")
-          .update(`${item.title}|${item.link}`)
-          .digest("hex");
-        await saveArticleHash(hash, item.link, item.title);
-
-        published.push(created.slug);
-        log.push(`Published: ${created.slug} (${articleData.readingTimeMinutes} min)`);
-      } catch (err) {
-        log.push(`Failed: ${item.title} — ${String(err)}`);
+    const published: string[] = [];
+    for (const r of publishResults) {
+      if (r.ok) {
+        published.push(r.slug);
+        log.push(
+          `Published: ${r.slug} (${r.readingTimeMinutes} min${r.hasImage ? ", with image" : ""})`
+        );
+      } else {
+        log.push(`Failed: ${r.titlePreview} — ${r.error}`);
       }
     }
 
