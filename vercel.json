@@ -4,5 +4,15 @@
       "path": "/api/cron/ingest",
       "schedule": "0 8 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        { "type": "host", "value": "tecknow.news" }
+      ],
+      "destination": "https://www.tecknow.news/:path*",
+      "permanent": true
+    }
   ]
 }
